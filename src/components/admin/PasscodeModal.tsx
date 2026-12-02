@@ -31,7 +31,7 @@ export function PasscodeModal({ isOpen, onClose, onSuccess }: PasscodeModalProps
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
       <div className="relative w-full max-w-sm rounded-3xl bg-[#121216] border border-[#27272A] p-6 sm:p-8 shadow-2xl text-center">
         <button
           onClick={onClose}

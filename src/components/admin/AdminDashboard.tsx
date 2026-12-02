@@ -443,7 +443,7 @@ export function AdminDashboard({ isOpen, onClose }: AdminDashboardProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-xl animate-fadeIn">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/90 backdrop-blur-xl animate-fadeIn">
       <div className="relative w-full max-w-6xl h-[94vh] rounded-3xl bg-[#0E0E12] border border-[#27272A] shadow-2xl flex flex-col overflow-hidden">
         
         {/* Top Bar */}
@@ -2181,7 +2181,7 @@ export function AdminDashboard({ isOpen, onClose }: AdminDashboardProps) {
 
               {/* EDIT PROJECT MODAL */}
               {editingProject && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+                <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md">
                   <div className="relative w-full max-w-lg rounded-3xl bg-[#121216] border border-[#27272A] p-6 space-y-4 shadow-2xl">
                     <div className="flex items-center justify-between">
                       <h4 className="font-bold text-white text-base">Edit Case Study</h4>

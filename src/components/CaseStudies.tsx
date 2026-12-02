@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowUpRight, TrendingUp, Users, Target, Layers, ExternalLink } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { usePortfolioStore } from '../lib/store';
@@ -9,6 +10,20 @@ export function CaseStudies() {
   const { projects, settings } = state;
   const primaryColor = settings.customColors.primary;
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
+  useEffect(() => {
+    if (!selectedProject) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedProject(null);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [selectedProject]);
 
   return (
     <section id="projects" className="py-24 relative overflow-hidden">
@@ -121,66 +136,76 @@ export function CaseStudies() {
         </div>
       </div>
 
-      {/* Case Study Detail Modal */}
-      {selectedProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
-          <div className="relative w-full max-w-2xl rounded-3xl bg-[#121216] border border-[#27272A] p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl">
-            <button
-              onClick={() => setSelectedProject(null)}
-              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#18181F] text-white flex items-center justify-center hover:bg-[#27272A] transition-colors"
+      {/* Case Study Detail Modal (Portal above Navbar at z-[100]) */}
+      {selectedProject &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            onClick={() => setSelectedProject(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-fadeIn"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-2xl rounded-2xl sm:rounded-3xl bg-[#121216] border border-[#27272A] p-4 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl"
             >
-              ✕
-            </button>
+              <button
+                onClick={() => setSelectedProject(null)}
+                className="sticky float-right top-0 z-20 w-8 h-8 rounded-full bg-[#18181F] border border-[#27272A] text-white flex items-center justify-center hover:bg-[#27272A] transition-colors"
+                aria-label="Close modal"
+              >
+                ✕
+              </button>
 
-            <span className="text-xs font-mono uppercase tracking-widest text-[#9E9EA7]">
-              {selectedProject.clientName} // {selectedProject.category}
-            </span>
-            <h3 className="font-display font-extrabold text-2xl sm:text-3xl text-white mt-2 mb-4">
-              {selectedProject.title}
-            </h3>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-[#9E9EA7] block pr-10">
+                {selectedProject.clientName} // {selectedProject.category}
+              </span>
+              <h3 className="font-display font-extrabold text-xl sm:text-2xl text-white mt-1.5 mb-3.5 pr-8">
+                {selectedProject.title}
+              </h3>
 
-            {selectedProject.coverUrl && (
-              <img
-                src={selectedProject.coverUrl}
-                alt={selectedProject.title}
-                className="w-full h-56 object-cover rounded-2xl mb-6 border border-[#27272A]"
-              />
-            )}
+              {selectedProject.coverUrl && (
+                <img
+                  src={selectedProject.coverUrl}
+                  alt={selectedProject.title}
+                  className="w-full h-44 sm:h-52 object-cover rounded-xl mb-4 border border-[#27272A]"
+                />
+              )}
 
-            <div className="space-y-4 text-sm text-[#A1A1AA] leading-relaxed">
-              <p>{selectedProject.description}</p>
-            </div>
+              <div className="space-y-3 text-xs sm:text-sm text-[#A1A1AA] leading-relaxed">
+                <p>{selectedProject.description}</p>
+              </div>
 
-            {/* Metrics Overview */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
-              {Object.entries(selectedProject.metrics).map(([k, v]) => (
-                <div key={k} className="p-3 rounded-2xl bg-[#18181F] border border-[#27272A]">
-                  <span className="text-[10px] font-mono uppercase text-[#9E9EA7] block">{k}</span>
-                  <span className="font-display font-bold text-lg text-white" style={{ color: primaryColor }}>
-                    {v}
+              {/* Metrics Overview */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-4">
+                {Object.entries(selectedProject.metrics).map(([k, v]) => (
+                  <div key={k} className="p-2.5 sm:p-3 rounded-xl bg-[#18181F] border border-[#27272A]">
+                    <span className="text-[9px] font-mono uppercase text-[#9E9EA7] block">{k}</span>
+                    <span className="font-display font-bold text-base text-white" style={{ color: primaryColor }}>
+                      {v}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 mb-4">
+                {selectedProject.tags.map((t) => (
+                  <span key={t} className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#18181F] text-[#FAFAFA] border border-[#27272A]">
+                    {t}
                   </span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
 
-            <div className="flex flex-wrap gap-2 mb-6">
-              {selectedProject.tags.map((t) => (
-                <span key={t} className="px-3 py-1 rounded-full text-xs font-mono bg-[#18181F] text-[#FAFAFA] border border-[#27272A]">
-                  {t}
-                </span>
-              ))}
+              <button
+                onClick={() => setSelectedProject(null)}
+                className="w-full py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white hover:brightness-110 transition-all"
+                style={{ backgroundColor: primaryColor }}
+              >
+                Close Case Study
+              </button>
             </div>
-
-            <button
-              onClick={() => setSelectedProject(null)}
-              className="w-full py-3 rounded-full text-xs font-semibold uppercase tracking-wider text-white"
-              style={{ backgroundColor: primaryColor }}
-            >
-              Close Case Study
-            </button>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 }

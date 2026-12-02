@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Target,
   MessageCircle,
@@ -55,6 +56,20 @@ export function AdCampaignShowcase() {
   const [filterType, setFilterType] = useState<'all' | AdCampaignType>('all');
   const [viewMode, setViewMode] = useState<'showcase' | 'grid'>('showcase');
   const [selectedCampaign, setSelectedCampaign] = useState<AdCampaign | null>(null);
+
+  useEffect(() => {
+    if (!selectedCampaign) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedCampaign(null);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [selectedCampaign]);
 
   if (settings.showAdCampaigns === false || !adCampaigns || adCampaigns.length === 0) {
     return null;
@@ -531,115 +546,130 @@ export function AdCampaignShowcase() {
         </div>
       )}
 
-      {/* VERIFIED META ADS PROOF MODAL */}
-      {selectedCampaign && (
-        <div
-          onClick={() => setSelectedCampaign(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn"
-        >
+      {/* VERIFIED META ADS PROOF MODAL (Portal above Navbar at z-[100]) */}
+      {selectedCampaign &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl rounded-3xl bg-[#121216] border border-[#27272A] p-6 sm:p-8 max-h-[92vh] overflow-y-auto shadow-2xl"
+            onClick={() => setSelectedCampaign(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-fadeIn"
           >
-            <button
-              onClick={() => setSelectedCampaign(null)}
-              className="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#18181F] text-white flex items-center justify-center hover:bg-[#27272A] transition-colors"
-              aria-label="Close modal"
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-2xl rounded-2xl sm:rounded-3xl bg-[#121216] border border-[#27272A] p-4 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl"
             >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="flex items-center gap-2 mb-2">
-              <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${
-                  AD_TYPE_META[selectedCampaign.adType].badgeBg
-                } ${AD_TYPE_META[selectedCampaign.adType].badgeText} ${
-                  AD_TYPE_META[selectedCampaign.adType].badgeBorder
-                }`}
+              <button
+                onClick={() => setSelectedCampaign(null)}
+                className="sticky float-right top-0 z-20 w-8 h-8 rounded-full bg-[#18181F] border border-[#27272A] text-white flex items-center justify-center hover:bg-[#27272A] transition-colors"
+                aria-label="Close modal"
               >
-                {AD_TYPE_META[selectedCampaign.adType].icon}
-                <span>{AD_TYPE_META[selectedCampaign.adType].label}</span>
-              </span>
-              <span className="text-xs font-mono text-[#9E9EA7]">
-                {selectedCampaign.businessType}
-                {selectedCampaign.location ? ` • ${selectedCampaign.location}` : ''}
-              </span>
-            </div>
+                <X className="w-4 h-4" />
+              </button>
 
-            <h3 className="font-display font-extrabold text-2xl sm:text-3xl text-white mb-5">
-              {selectedCampaign.title}
-            </h3>
+              <div className="flex flex-wrap items-center gap-2 mb-1.5 pr-10">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider border ${
+                    AD_TYPE_META[selectedCampaign.adType].badgeBg
+                  } ${AD_TYPE_META[selectedCampaign.adType].badgeText} ${
+                    AD_TYPE_META[selectedCampaign.adType].badgeBorder
+                  }`}
+                >
+                  {AD_TYPE_META[selectedCampaign.adType].icon}
+                  <span>{AD_TYPE_META[selectedCampaign.adType].label}</span>
+                </span>
+                <span className="text-[11px] font-mono text-[#9E9EA7]">
+                  {selectedCampaign.businessType}
+                  {selectedCampaign.location ? ` • ${selectedCampaign.location}` : ''}
+                </span>
+              </div>
 
-            {/* 4-Column Metric Breakdown */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-              <div className="p-3.5 rounded-2xl bg-[#18181F] border border-[#27272A]">
-                <span className="text-[10px] font-mono uppercase text-[#9E9EA7] block">Ad Spend</span>
-                <span className="font-display font-bold text-base text-white">{selectedCampaign.adSpend}</span>
-              </div>
-              <div className="p-3.5 rounded-2xl bg-[#18181F] border border-[#27272A]">
-                <span className="text-[10px] font-mono uppercase text-[#9E9EA7] block">
-                  {selectedCampaign.primaryResultLabel}
-                </span>
-                <span className="font-display font-bold text-base text-white">
-                  {selectedCampaign.primaryResultValue}
-                </span>
-              </div>
-              <div className="p-3.5 rounded-2xl bg-[#18181F] border border-[#27272A]">
-                <span className="text-[10px] font-mono uppercase text-[#9E9EA7] block">Cost Efficiency</span>
-                <span className="font-display font-bold text-base text-emerald-400">
-                  {selectedCampaign.costPerResult}
-                </span>
-              </div>
-              <div className="p-3.5 rounded-2xl bg-[#18181F] border border-[#27272A]">
-                <span className="text-[10px] font-mono uppercase text-[#9E9EA7] block">
-                  {selectedCampaign.secondaryOutcomeLabel}
-                </span>
-                <span className="font-display font-bold text-base" style={{ color: primaryColor }}>
-                  {selectedCampaign.secondaryOutcomeValue}
-                </span>
-              </div>
-            </div>
+              <h3 className="font-display font-extrabold text-xl sm:text-2xl text-white mb-3.5 pr-8">
+                {selectedCampaign.title}
+              </h3>
 
-            {/* Detailed Bullet Breakdown */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#09090B]/80 border border-[#27272A] mb-6 space-y-2.5">
-              <p className="text-xs font-mono uppercase tracking-wider text-[#9E9EA7] flex items-center gap-2">
-                <Sparkles className="w-3.5 h-3.5" style={{ color: primaryColor }} />
-                <span>Verified Campaign Insights</span>
-              </p>
-              {selectedCampaign.highlights.map((bullet, i) => (
-                <div key={i} className="flex items-start gap-2.5 text-sm text-[#FAFAFA] leading-relaxed">
-                  <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0 text-emerald-400" />
-                  <span>{bullet}</span>
+              {/* 4-Column Metric Breakdown */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3.5">
+                <div className="p-2.5 sm:p-3 rounded-xl bg-[#18181F] border border-[#27272A]">
+                  <span className="text-[9px] font-mono uppercase text-[#9E9EA7] block">Ad Spend</span>
+                  <span className="font-display font-bold text-sm sm:text-base text-white">
+                    {selectedCampaign.adSpend}
+                  </span>
                 </div>
-              ))}
-            </div>
+                <div className="p-2.5 sm:p-3 rounded-xl bg-[#18181F] border border-[#27272A]">
+                  <span className="text-[9px] font-mono uppercase text-[#9E9EA7] block">
+                    {selectedCampaign.primaryResultLabel}
+                  </span>
+                  <span className="font-display font-bold text-sm sm:text-base text-white">
+                    {selectedCampaign.primaryResultValue}
+                  </span>
+                </div>
+                <div className="p-2.5 sm:p-3 rounded-xl bg-[#18181F] border border-[#27272A]">
+                  <span className="text-[9px] font-mono uppercase text-[#9E9EA7] block">Cost Efficiency</span>
+                  <span className="font-display font-bold text-sm sm:text-base text-emerald-400">
+                    {selectedCampaign.costPerResult}
+                  </span>
+                </div>
+                <div className="p-2.5 sm:p-3 rounded-xl bg-[#18181F] border border-[#27272A]">
+                  <span className="text-[9px] font-mono uppercase text-[#9E9EA7] block">
+                    {selectedCampaign.secondaryOutcomeLabel}
+                  </span>
+                  <span className="font-display font-bold text-sm sm:text-base" style={{ color: primaryColor }}>
+                    {selectedCampaign.secondaryOutcomeValue}
+                  </span>
+                </div>
+              </div>
 
-            {/* Verified Meta Ads Manager Screenshot */}
-            {selectedCampaign.proofImageUrl && (
-              <div className="space-y-2 mb-6">
-                <p className="text-xs font-mono uppercase tracking-wider text-[#9E9EA7]">
-                  Meta Ads Manager Proof Screenshot
+              {/* Detailed Bullet Breakdown */}
+              <div className="p-3.5 sm:p-4 rounded-xl bg-[#09090B]/80 border border-[#27272A] mb-3.5 space-y-1.5">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-[#9E9EA7] flex items-center gap-1.5">
+                  <Sparkles className="w-3 h-3" style={{ color: primaryColor }} />
+                  <span>Verified Campaign Insights</span>
                 </p>
-                <div className="rounded-2xl overflow-hidden border border-[#27272A] bg-black">
-                  <img
-                    src={selectedCampaign.proofImageUrl}
-                    alt={`${selectedCampaign.title} Meta Ads Manager proof`}
-                    className="w-full h-auto object-contain max-h-[380px] mx-auto"
-                  />
-                </div>
+                {selectedCampaign.highlights.map((bullet, i) => (
+                  <div key={i} className="flex items-start gap-2 text-xs text-[#FAFAFA] leading-snug">
+                    <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-emerald-400" />
+                    <span>{bullet}</span>
+                  </div>
+                ))}
               </div>
-            )}
 
-            <button
-              onClick={() => setSelectedCampaign(null)}
-              className="w-full py-3 rounded-full text-xs font-semibold uppercase tracking-wider text-white"
-              style={{ backgroundColor: primaryColor }}
-            >
-              Close Campaign Breakdown
-            </button>
-          </div>
-        </div>
-      )}
+              {/* Verified Meta Ads Manager Screenshot */}
+              {selectedCampaign.proofImageUrl && (
+                <div className="space-y-1.5 mb-4">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-[#9E9EA7]">
+                      Meta Ads Manager Proof Screenshot
+                    </p>
+                    <a
+                      href={selectedCampaign.proofImageUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[10px] font-mono text-white/70 hover:text-white underline"
+                    >
+                      Open Full Image ↗
+                    </a>
+                  </div>
+                  <div className="rounded-xl overflow-hidden border border-[#27272A] bg-black">
+                    <img
+                      src={selectedCampaign.proofImageUrl}
+                      alt={`${selectedCampaign.title} Meta Ads Manager proof`}
+                      className="w-full h-auto object-contain max-h-[210px] sm:max-h-[250px] mx-auto"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <button
+                onClick={() => setSelectedCampaign(null)}
+                className="w-full py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider text-white hover:brightness-110 transition-all"
+                style={{ backgroundColor: primaryColor }}
+              >
+                Close Campaign Breakdown
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
