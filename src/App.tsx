@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { LiveClientsSection } from './components/LiveClientsSection';
 import { ClientsMarquee } from './components/ClientsMarquee';
+import { AdCampaignShowcase } from './components/AdCampaignShowcase';
 import { CaseStudies } from './components/CaseStudies';
 import { WorkProcess } from './components/WorkProcess';
 import { SkillsExperience } from './components/SkillsExperience';
@@ -76,6 +77,7 @@ export function App() {
         <Hero />
         <LiveClientsSection />
         <ClientsMarquee />
+        <AdCampaignShowcase />
         <CaseStudies />
         <WorkProcess />
         <SkillsExperience />

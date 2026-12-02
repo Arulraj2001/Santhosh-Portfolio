@@ -68,6 +68,52 @@ h1, h2, h3, .font-display {
   animation-play-state: paused;
 }
 
+/* Round orbital spinning animations for Campaign KPI rings */
+@keyframes orbitSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes orbitSpinReverse {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes sonarRipple {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.animate-orbit-slow {
+  animation: orbitSpin 12s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: orbitSpinReverse 9s linear infinite;
+}
+
+.animate-sonar-ring {
+  animation: sonarRipple 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.animate-sonar-ring-delayed {
+  animation: sonarRipple 2.4s cubic-bezier(0.16, 1, 0.3, 1) 1.2s infinite;
+}
+
+.group:hover .animate-orbit-slow {
+  animation-duration: 5s;
+}
+
+.group:hover .animate-orbit-reverse {
+  animation-duration: 4s;
+}
+
 /* 3D tilt effects */
 .preserve-3d {
   transform-style: preserve-3d;

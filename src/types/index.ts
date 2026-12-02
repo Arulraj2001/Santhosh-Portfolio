@@ -34,6 +34,9 @@ export interface SectionContent {
   liveClientsBadge?: string;
   liveClientsTitle?: string;
   liveClientsSubtitle?: string;
+  campaignsBadge?: string;
+  campaignsTitle?: string;
+  campaignsSubtitle?: string;
   projectsBadge?: string;
   projectsTitle?: string;
   processBadge?: string;
@@ -57,6 +60,7 @@ export interface SiteSettings {
   fxSettings: FxSettings;
   showExperience?: boolean;
   showLiveClients?: boolean;
+  showAdCampaigns?: boolean;
   sectionContent?: SectionContent;
 }
 
@@ -105,6 +109,27 @@ export interface LiveClient {
   status: string; // e.g. "Active Meta Ads Retainer", "Ongoing Campaign"
   deliverables?: string;
   impactMetric?: string;
+  featured: boolean;
+  orderIndex: number;
+}
+
+export type AdCampaignType = 'lead' | 'message' | 'call';
+
+export interface AdCampaign {
+  id: string;
+  adType: AdCampaignType;
+  title: string;
+  businessType: string;
+  location: string;
+  adSpend: string;
+  primaryResultLabel: string;
+  primaryResultValue: string;
+  costPerResult: string;
+  secondaryOutcomeLabel: string;
+  secondaryOutcomeValue: string;
+  reachOrImpressions?: string;
+  highlights: string[];
+  proofImageUrl?: string;
   featured: boolean;
   orderIndex: number;
 }

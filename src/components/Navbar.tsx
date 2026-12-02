@@ -21,10 +21,12 @@ export function Navbar({ onOpenAdmin }: NavbarProps) {
 
   const showExperience = state.settings.showExperience !== false;
   const showLiveClients = state.settings.showLiveClients !== false;
+  const showAdCampaigns = state.settings.showAdCampaigns !== false;
   const navLinks = [
     { label: 'Overview', href: '#hero' },
     ...(showLiveClients ? [{ label: 'Live Clients', href: '#live-clients' }] : []),
     { label: 'Worked Clients', href: '#clients' },
+    ...(showAdCampaigns ? [{ label: 'Ad Results', href: '#ad-results' }] : []),
     { label: 'Case Studies', href: '#projects' },
     { label: 'Process', href: '#process' },
     ...(showExperience ? [{ label: 'Experience', href: '#experience' }] : [{ label: 'Skills', href: '#experience' }]),

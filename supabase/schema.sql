@@ -81,6 +81,26 @@ CREATE TABLE IF NOT EXISTS live_clients (
   order_index INTEGER DEFAULT 0
 );
 
+-- 4c. Meta Ads Manager Campaign Results (Lead, Message, Call Placed)
+CREATE TABLE IF NOT EXISTS ad_campaigns (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  ad_type TEXT NOT NULL DEFAULT 'lead',
+  title TEXT NOT NULL,
+  business_type TEXT NOT NULL,
+  location TEXT,
+  ad_spend TEXT,
+  primary_result_label TEXT,
+  primary_result_value TEXT,
+  cost_per_result TEXT,
+  secondary_outcome_label TEXT,
+  secondary_outcome_value TEXT,
+  reach_or_impressions TEXT,
+  highlights TEXT[] DEFAULT ARRAY[]::TEXT[],
+  proof_image_url TEXT,
+  featured BOOLEAN DEFAULT true,
+  order_index INTEGER DEFAULT 0
+);
+
 -- 5. Case Studies / Projects
 CREATE TABLE IF NOT EXISTS projects (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -156,6 +176,7 @@ ALTER TABLE profile ENABLE ROW LEVEL SECURITY;
 ALTER TABLE metrics ENABLE ROW LEVEL SECURITY;
 ALTER TABLE clients ENABLE ROW LEVEL SECURITY;
 ALTER TABLE live_clients ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ad_campaigns ENABLE ROW LEVEL SECURITY;
 ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE work_process ENABLE ROW LEVEL SECURITY;
 ALTER TABLE experiences ENABLE ROW LEVEL SECURITY;
@@ -183,6 +204,10 @@ CREATE POLICY "Allow All Access Clients" ON clients FOR ALL USING (true) WITH CH
 DROP POLICY IF EXISTS "Public Read Live Clients" ON live_clients;
 DROP POLICY IF EXISTS "Admin Full Access Live Clients" ON live_clients;
 CREATE POLICY "Allow All Access Live Clients" ON live_clients FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public Read Ad Campaigns" ON ad_campaigns;
+DROP POLICY IF EXISTS "Admin Full Access Ad Campaigns" ON ad_campaigns;
+CREATE POLICY "Allow All Access Ad Campaigns" ON ad_campaigns FOR ALL USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Public Read Projects" ON projects;
 DROP POLICY IF EXISTS "Admin Full Access Projects" ON projects;

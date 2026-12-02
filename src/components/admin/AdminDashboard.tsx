@@ -27,11 +27,12 @@ import {
   Check,
   Radio,
   Eye,
-  EyeOff
+  EyeOff,
+  BarChart3
 } from 'lucide-react';
 import { usePortfolioStore, generateUUID, uploadAllToSupabase } from '../../lib/store';
 import { THEME_PRESETS } from '../../data/initialData';
-import { ThemePreset, Client, LiveClient, Project, Skill, Experience, Education, WorkProcessStep, Metric } from '../../types';
+import { ThemePreset, Client, LiveClient, AdCampaign, AdCampaignType, Project, Skill, Experience, Education, WorkProcessStep, Metric } from '../../types';
 import {
   isSupabaseConfigured,
   getSupabaseCredentials,
@@ -50,7 +51,7 @@ export function AdminDashboard({ isOpen, onClose }: AdminDashboardProps) {
   const primaryColor = state.settings.customColors.primary;
 
   const [activeTab, setActiveTab] = useState<
-    'theme' | 'profile' | 'copy' | 'clients' | 'live-clients' | 'projects' | 'experience' | 'skills' | 'process' | 'inquiries' | 'supabase'
+    'theme' | 'profile' | 'copy' | 'clients' | 'live-clients' | 'ad-campaigns' | 'projects' | 'experience' | 'skills' | 'process' | 'inquiries' | 'supabase'
   >('theme');
 
   // Supabase state
@@ -78,6 +79,37 @@ export function AdminDashboard({ isOpen, onClose }: AdminDashboardProps) {
     deliverables: 'Performance Marketing & WhatsApp Funnels',
     impactMetric: '5.2x ROAS',
     logoUrl: '/assets/clients/1.png'
+  });
+
+  // New Ad Campaign Form state
+  const [newAdCampaign, setNewAdCampaign] = useState<{
+    adType: AdCampaignType;
+    title: string;
+    businessType: string;
+    location: string;
+    adSpend: string;
+    primaryResultLabel: string;
+    primaryResultValue: string;
+    costPerResult: string;
+    secondaryOutcomeLabel: string;
+    secondaryOutcomeValue: string;
+    reachOrImpressions: string;
+    highlights: string;
+    proofImageUrl: string;
+  }>({
+    adType: 'lead',
+    title: '',
+    businessType: '',
+    location: 'Namakkal',
+    adSpend: '₹12,000',
+    primaryResultLabel: 'Total Leads',
+    primaryResultValue: '150 Leads',
+    costPerResult: '₹20 / Lead',
+    secondaryOutcomeLabel: 'Revenue Generated',
+    secondaryOutcomeValue: '₹6,00,000',
+    reachOrImpressions: '',
+    highlights: '',
+    proofImageUrl: '/assets/campaigns/lead-real-estate-1.jpg'
   });
 
   // New Project Form state
@@ -245,6 +277,68 @@ export function AdminDashboard({ isOpen, onClose }: AdminDashboardProps) {
     store.deleteLiveClient(id);
   };
 
+  // AD CAMPAIGN CRUD (Lead, Message, Call Placed)
+  const handleAdProofUpload = async (e: React.ChangeEvent<HTMLInputElement>, campaignIdx?: number) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const url = await uploadAssetFile(file, 'campaigns');
+      if (url) {
+        if (campaignIdx !== undefined) {
+          const updated = [...(state.adCampaigns || [])];
+          updated[campaignIdx] = { ...updated[campaignIdx], proofImageUrl: url };
+          store.updateAdCampaigns(updated);
+        } else {
+          setNewAdCampaign((prev) => ({ ...prev, proofImageUrl: url }));
+        }
+      }
+    }
+  };
+
+  const handleAddAdCampaign = () => {
+    if (!newAdCampaign.title.trim()) return;
+    const item: AdCampaign = {
+      id: generateUUID(),
+      adType: newAdCampaign.adType,
+      title: newAdCampaign.title.trim(),
+      businessType: newAdCampaign.businessType.trim() || 'Meta Ads Client',
+      location: newAdCampaign.location.trim(),
+      adSpend: newAdCampaign.adSpend.trim(),
+      primaryResultLabel: newAdCampaign.primaryResultLabel.trim() || 'Results',
+      primaryResultValue: newAdCampaign.primaryResultValue.trim(),
+      costPerResult: newAdCampaign.costPerResult.trim(),
+      secondaryOutcomeLabel: newAdCampaign.secondaryOutcomeLabel.trim() || 'Impact',
+      secondaryOutcomeValue: newAdCampaign.secondaryOutcomeValue.trim(),
+      reachOrImpressions: newAdCampaign.reachOrImpressions.trim(),
+      highlights: newAdCampaign.highlights
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0),
+      proofImageUrl: newAdCampaign.proofImageUrl.trim(),
+      featured: true,
+      orderIndex: (state.adCampaigns || []).length
+    };
+    store.updateAdCampaigns([...(state.adCampaigns || []), item]);
+    setNewAdCampaign({
+      adType: 'lead',
+      title: '',
+      businessType: '',
+      location: 'Namakkal',
+      adSpend: '₹12,000',
+      primaryResultLabel: 'Total Leads',
+      primaryResultValue: '150 Leads',
+      costPerResult: '₹20 / Lead',
+      secondaryOutcomeLabel: 'Revenue Generated',
+      secondaryOutcomeValue: '₹6,00,000',
+      reachOrImpressions: '',
+      highlights: '',
+      proofImageUrl: '/assets/campaigns/lead-real-estate-1.jpg'
+    });
+  };
+
+  const handleDeleteAdCampaign = (id: string) => {
+    store.deleteAdCampaign(id);
+  };
+
   // PROJECT CRUD
   const handleAddProject = () => {
     if (!newProject.title || !newProject.clientName) return;
@@ -400,6 +494,7 @@ export function AdminDashboard({ isOpen, onClose }: AdminDashboardProps) {
             { id: 'copy', label: 'Headlines & Quotes', icon: <Sparkles className="w-3.5 h-3.5" /> },
             { id: 'clients', label: `Worked Clients (${state.clients.length})`, icon: <Building2 className="w-3.5 h-3.5" /> },
             { id: 'live-clients', label: `Live Clients (${(state.liveClients || []).length})`, icon: <Radio className="w-3.5 h-3.5 text-emerald-400" /> },
+            { id: 'ad-campaigns', label: `Ad Results (${(state.adCampaigns || []).length})`, icon: <BarChart3 className="w-3.5 h-3.5 text-rose-400" /> },
             { id: 'projects', label: `Case Studies (${state.projects.length})`, icon: <FolderKanban className="w-3.5 h-3.5" /> },
             { id: 'experience', label: 'Experience & Edu', icon: <Briefcase className="w-3.5 h-3.5" /> },
             { id: 'skills', label: `Skills (${state.skills.length})`, icon: <Wrench className="w-3.5 h-3.5" /> },
@@ -1052,6 +1147,46 @@ export function AdminDashboard({ isOpen, onClose }: AdminDashboardProps) {
                 </div>
               </div>
 
+              {/* 4b. Ad Campaign Results Section Headlines */}
+              <div className="p-5 rounded-2xl bg-[#121216] border border-[#27272A] space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-display font-bold text-sm text-white">4b. Verified Ad Campaigns Showcase Headlines</span>
+                  <span className="text-[10px] font-mono text-[#9E9EA7]">Orbital & Call-Sonar Section</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Badge</label>
+                    <input
+                      type="text"
+                      value={state.settings.sectionContent?.campaignsBadge || ''}
+                      onChange={(e) => store.updateSectionContent({ campaignsBadge: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-xs"
+                      placeholder="e.g. Meta Ads Manager • Verified Results"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Main Heading</label>
+                    <input
+                      type="text"
+                      value={state.settings.sectionContent?.campaignsTitle || ''}
+                      onChange={(e) => store.updateSectionContent({ campaignsTitle: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-xs"
+                      placeholder="e.g. Live Campaign Performance & ROI"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Subtitle / Description</label>
+                  <input
+                    type="text"
+                    value={state.settings.sectionContent?.campaignsSubtitle || ''}
+                    onChange={(e) => store.updateSectionContent({ campaignsSubtitle: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-xs"
+                    placeholder="Enter descriptive subtitle..."
+                  />
+                </div>
+              </div>
+
               {/* 5. Case Studies & Process Section Headlines */}
               <div className="p-5 rounded-2xl bg-[#121216] border border-[#27272A] space-y-4">
                 <div className="flex items-center justify-between">
@@ -1509,6 +1644,414 @@ export function AdminDashboard({ isOpen, onClose }: AdminDashboardProps) {
                           className="w-full px-2 py-1 rounded bg-[#18181F] border border-[#27272A] text-[#9E9EA7] text-xs font-mono"
                         />
                       </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3.8: VERIFIED AD RESULTS (LEAD, MESSAGE & CALL PLACED) CMS */}
+          {activeTab === 'ad-campaigns' && (
+            <div className="space-y-6">
+              {/* Public Section Visibility Toggle Card */}
+              <div className="p-5 rounded-2xl bg-[#121216] border border-[#27272A] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-display font-bold text-sm text-white">Ad Results Showcase Visibility</span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider ${
+                        state.settings.showAdCampaigns !== false
+                          ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                          : 'bg-red-500/10 text-red-400 border border-red-500/20'
+                      }`}
+                    >
+                      {state.settings.showAdCampaigns !== false ? '● Visible on Live Portfolio' : '○ Hidden from Live Portfolio'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#A1A1AA] mt-1.5 leading-relaxed">
+                    Toggle to show or hide the Meta Ads Campaign Results section (Right-to-Left Orbital Stream & Call-Sonar Spotlight) on your public portfolio.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => store.updateSectionVisibility({ showAdCampaigns: state.settings.showAdCampaigns === false })}
+                  className={`relative inline-flex h-7 w-14 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                    state.settings.showAdCampaigns !== false ? 'bg-emerald-500' : 'bg-[#27272A]'
+                  }`}
+                  title={state.settings.showAdCampaigns !== false ? 'Click to hide Ad Results section' : 'Click to show Ad Results section'}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
+                      state.settings.showAdCampaigns !== false ? 'translate-x-7' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <div>
+                <h3 className="font-display font-bold text-lg text-white">
+                  Meta Ads Manager Results ({(state.adCampaigns || []).length})
+                </h3>
+                <p className="text-xs text-[#A1A1AA]">
+                  Lead Ads & Message Ads appear in the Right-to-Left Orbital Spinning Stream. Call Placed Ads appear in the Call-Sonar Spotlight.
+                </p>
+              </div>
+
+              {/* Add New Campaign Result Form */}
+              <div className="p-5 rounded-2xl bg-[#121216] border border-[#27272A] space-y-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-mono uppercase text-[#A1A1AA] font-bold">Add New Verified Ad Campaign</p>
+                  <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                    Instant Cloud Sync
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Ad Format *</label>
+                    <select
+                      value={newAdCampaign.adType}
+                      onChange={(e) => setNewAdCampaign({ ...newAdCampaign, adType: e.target.value as AdCampaignType })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-xs"
+                    >
+                      <option value="lead">Lead Generation Ad (Orbital R→L Spin)</option>
+                      <option value="message">Message Ad (Orbital R→L Spin)</option>
+                      <option value="call">Call Placed Ad (Sonar Radar)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Campaign Title *</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Real Estate Revenue Funnel"
+                      value={newAdCampaign.title}
+                      onChange={(e) => setNewAdCampaign({ ...newAdCampaign, title: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Business / Client Niche</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Real Estate Business"
+                      value={newAdCampaign.businessType}
+                      onChange={(e) => setNewAdCampaign({ ...newAdCampaign, businessType: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Location / Period</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Namakkal"
+                      value={newAdCampaign.location}
+                      onChange={(e) => setNewAdCampaign({ ...newAdCampaign, location: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Ad Spend</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. ₹12,000 (incl. GST)"
+                      value={newAdCampaign.adSpend}
+                      onChange={(e) => setNewAdCampaign({ ...newAdCampaign, adSpend: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Primary Result Label</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Total Leads"
+                      value={newAdCampaign.primaryResultLabel}
+                      onChange={(e) => setNewAdCampaign({ ...newAdCampaign, primaryResultLabel: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Primary Result Value</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. ~150 Leads"
+                      value={newAdCampaign.primaryResultValue}
+                      onChange={(e) => setNewAdCampaign({ ...newAdCampaign, primaryResultValue: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-xs font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Cost / Result</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. ₹15 – ₹53 CPL"
+                      value={newAdCampaign.costPerResult}
+                      onChange={(e) => setNewAdCampaign({ ...newAdCampaign, costPerResult: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-emerald-400 text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Hero Orbit Label</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Revenue Generated"
+                      value={newAdCampaign.secondaryOutcomeLabel}
+                      onChange={(e) => setNewAdCampaign({ ...newAdCampaign, secondaryOutcomeLabel: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-xs"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Hero Orbit Value</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. ₹6,00,000"
+                      value={newAdCampaign.secondaryOutcomeValue}
+                      onChange={(e) => setNewAdCampaign({ ...newAdCampaign, secondaryOutcomeValue: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Reach / Impressions</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. 49,575 Reach"
+                      value={newAdCampaign.reachOrImpressions}
+                      onChange={(e) => setNewAdCampaign({ ...newAdCampaign, reachOrImpressions: e.target.value })}
+                      className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-xs font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-mono uppercase text-[#9E9EA7] mb-1">Key Highlights / Bullets (one per line)</label>
+                  <textarea
+                    rows={3}
+                    placeholder="Spent ₹12,000 generating ~150 leads&#10;Min CPL ₹15 & Max CPL ₹53..."
+                    value={newAdCampaign.highlights}
+                    onChange={(e) => setNewAdCampaign({ ...newAdCampaign, highlights: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-xs resize-none"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div className="flex items-center gap-3">
+                    <label className="px-3 py-1.5 rounded-lg bg-[#18181F] border border-[#27272A] text-xs text-[#FAFAFA] cursor-pointer flex items-center gap-1.5 hover:bg-[#27272A]">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Upload Proof Screenshot</span>
+                      <input type="file" accept="image/*" onChange={(e) => handleAdProofUpload(e)} className="hidden" />
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Or Proof Image URL"
+                      value={newAdCampaign.proofImageUrl}
+                      onChange={(e) => setNewAdCampaign({ ...newAdCampaign, proofImageUrl: e.target.value })}
+                      className="px-3 py-1.5 rounded-lg bg-[#18181F] border border-[#27272A] text-white text-xs font-mono w-56"
+                    />
+                  </div>
+
+                  <button
+                    onClick={handleAddAdCampaign}
+                    className="px-5 py-2 rounded-xl text-xs font-bold text-white uppercase shadow flex items-center gap-2"
+                    style={{ backgroundColor: primaryColor }}
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add Ad Campaign Result</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Existing Ad Campaigns Inline List */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                {(state.adCampaigns || []).map((c, idx) => (
+                  <div
+                    key={c.id}
+                    className="p-5 rounded-2xl bg-[#121216] border border-[#27272A] hover:border-[#3F3F46] space-y-3 relative group"
+                  >
+                    <button
+                      onClick={() => handleDeleteAdCampaign(c.id)}
+                      className="absolute top-3 right-3 p-1.5 rounded-full bg-red-500/20 text-red-400 opacity-0 group-hover:opacity-100 transition-opacity z-10 hover:bg-red-500/30"
+                      title="Delete campaign"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pr-8">
+                      <div>
+                        <label className="block text-[9px] font-mono uppercase text-[#9E9EA7]">Ad Format</label>
+                        <select
+                          value={c.adType}
+                          onChange={(e) => {
+                            const updated = [...(state.adCampaigns || [])];
+                            updated[idx] = { ...updated[idx], adType: e.target.value as AdCampaignType };
+                            store.updateAdCampaigns(updated);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-[#18181F] border border-[#27272A] text-white text-xs"
+                        >
+                          <option value="lead">Lead Ad (Orbital)</option>
+                          <option value="message">Message Ad (Orbital)</option>
+                          <option value="call">Call Placed (Sonar)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[9px] font-mono uppercase text-[#9E9EA7]">Campaign Title</label>
+                        <input
+                          type="text"
+                          value={c.title}
+                          onChange={(e) => {
+                            const updated = [...(state.adCampaigns || [])];
+                            updated[idx] = { ...updated[idx], title: e.target.value };
+                            store.updateAdCampaigns(updated);
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-[#18181F] border border-[#27272A] text-white text-xs font-bold"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      <div>
+                        <label className="block text-[9px] font-mono uppercase text-[#9E9EA7]">Business</label>
+                        <input
+                          type="text"
+                          value={c.businessType}
+                          onChange={(e) => {
+                            const updated = [...(state.adCampaigns || [])];
+                            updated[idx] = { ...updated[idx], businessType: e.target.value };
+                            store.updateAdCampaigns(updated);
+                          }}
+                          className="w-full px-2 py-1 rounded bg-[#18181F] border border-[#27272A] text-white text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[9px] font-mono uppercase text-[#9E9EA7]">Ad Spend</label>
+                        <input
+                          type="text"
+                          value={c.adSpend}
+                          onChange={(e) => {
+                            const updated = [...(state.adCampaigns || [])];
+                            updated[idx] = { ...updated[idx], adSpend: e.target.value };
+                            store.updateAdCampaigns(updated);
+                          }}
+                          className="w-full px-2 py-1 rounded bg-[#18181F] border border-[#27272A] text-white text-xs font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[9px] font-mono uppercase text-[#9E9EA7]">Primary Result</label>
+                        <input
+                          type="text"
+                          value={c.primaryResultValue}
+                          onChange={(e) => {
+                            const updated = [...(state.adCampaigns || [])];
+                            updated[idx] = { ...updated[idx], primaryResultValue: e.target.value };
+                            store.updateAdCampaigns(updated);
+                          }}
+                          className="w-full px-2 py-1 rounded bg-[#18181F] border border-[#27272A] text-white text-xs font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[9px] font-mono uppercase text-[#9E9EA7]">Cost / Result</label>
+                        <input
+                          type="text"
+                          value={c.costPerResult}
+                          onChange={(e) => {
+                            const updated = [...(state.adCampaigns || [])];
+                            updated[idx] = { ...updated[idx], costPerResult: e.target.value };
+                            store.updateAdCampaigns(updated);
+                          }}
+                          className="w-full px-2 py-1 rounded bg-[#18181F] border border-[#27272A] text-emerald-400 text-xs font-mono"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div>
+                        <label className="block text-[9px] font-mono uppercase text-[#9E9EA7]">Orbit Badge Label</label>
+                        <input
+                          type="text"
+                          value={c.secondaryOutcomeLabel}
+                          onChange={(e) => {
+                            const updated = [...(state.adCampaigns || [])];
+                            updated[idx] = { ...updated[idx], secondaryOutcomeLabel: e.target.value };
+                            store.updateAdCampaigns(updated);
+                          }}
+                          className="w-full px-2 py-1 rounded bg-[#18181F] border border-[#27272A] text-white text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[9px] font-mono uppercase text-[#9E9EA7]">Orbit Badge Value</label>
+                        <input
+                          type="text"
+                          value={c.secondaryOutcomeValue}
+                          onChange={(e) => {
+                            const updated = [...(state.adCampaigns || [])];
+                            updated[idx] = { ...updated[idx], secondaryOutcomeValue: e.target.value };
+                            store.updateAdCampaigns(updated);
+                          }}
+                          className="w-full px-2 py-1 rounded bg-[#18181F] border border-[#27272A] text-white text-xs font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[9px] font-mono uppercase text-[#9E9EA7]">Reach / Impr.</label>
+                        <input
+                          type="text"
+                          value={c.reachOrImpressions || ''}
+                          onChange={(e) => {
+                            const updated = [...(state.adCampaigns || [])];
+                            updated[idx] = { ...updated[idx], reachOrImpressions: e.target.value };
+                            store.updateAdCampaigns(updated);
+                          }}
+                          className="w-full px-2 py-1 rounded bg-[#18181F] border border-[#27272A] text-white text-xs font-mono"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[9px] font-mono uppercase text-[#9E9EA7]">Highlights (one per line)</label>
+                      <textarea
+                        rows={3}
+                        value={(c.highlights || []).join('\n')}
+                        onChange={(e) => {
+                          const updated = [...(state.adCampaigns || [])];
+                          updated[idx] = {
+                            ...updated[idx],
+                            highlights: e.target.value.split('\n').filter((line) => line.trim().length > 0)
+                          };
+                          store.updateAdCampaigns(updated);
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-[#18181F] border border-[#27272A] text-white text-xs resize-none"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      {c.proofImageUrl && (
+                        <img
+                          src={c.proofImageUrl}
+                          alt="Proof"
+                          className="w-10 h-10 rounded-lg object-cover border border-[#27272A] flex-shrink-0"
+                        />
+                      )}
+                      <input
+                        type="text"
+                        value={c.proofImageUrl || ''}
+                        onChange={(e) => {
+                          const updated = [...(state.adCampaigns || [])];
+                          updated[idx] = { ...updated[idx], proofImageUrl: e.target.value };
+                          store.updateAdCampaigns(updated);
+                        }}
+                        placeholder="Proof Screenshot URL"
+                        className="flex-1 px-2.5 py-1.5 rounded-lg bg-[#18181F] border border-[#27272A] text-[#9E9EA7] text-xs font-mono"
+                      />
+                      <label className="px-2.5 py-1.5 rounded-lg bg-[#18181F] border border-[#27272A] text-[11px] text-white cursor-pointer hover:bg-[#27272A] flex items-center gap-1">
+                        <Upload className="w-3 h-3" />
+                        <span>Replace</span>
+                        <input type="file" accept="image/*" onChange={(e) => handleAdProofUpload(e, idx)} className="hidden" />
+                      </label>
                     </div>
                   </div>
                 ))}

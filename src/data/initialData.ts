@@ -4,6 +4,7 @@ import {
   Metric,
   Client,
   LiveClient,
+  AdCampaign,
   Project,
   WorkProcessStep,
   Experience,
@@ -104,6 +105,9 @@ export const initialSectionContent = {
   liveClientsBadge: 'Currently Working With • Live Clients',
   liveClientsTitle: 'Active Engagements & Retainers',
   liveClientsSubtitle: "High-growth brands actively scaling performance marketing pipelines, lead funnels, and algorithmic organic reach under Santhosh's management right now.",
+  campaignsBadge: 'Meta Ads Manager • Verified Results',
+  campaignsTitle: 'Live Campaign Performance & ROI',
+  campaignsSubtitle: 'Real Ad Manager numbers across Lead Generation, Messaging Conversations, and Direct Call-Placed campaigns.',
   projectsBadge: 'Proven Conversion Results',
   projectsTitle: 'Selected Case Studies',
   processBadge: 'Strategic Execution',
@@ -132,6 +136,7 @@ export const initialSiteSettings: SiteSettings = {
   },
   showExperience: true,
   showLiveClients: true,
+  showAdCampaigns: true,
   sectionContent: initialSectionContent
 };
 
@@ -220,6 +225,147 @@ export const initialLiveClients: LiveClient[] = [
     impactMetric: '+240% Reach',
     featured: true,
     orderIndex: 2
+  }
+];
+
+export const initialAdCampaigns: AdCampaign[] = [
+  {
+    id: 'b1f3a410-1001-4a00-9000-000000000001',
+    adType: 'lead',
+    title: 'Real Estate Revenue Funnel',
+    businessType: 'Real Estate Business',
+    location: 'Namakkal',
+    adSpend: '₹12,000 (incl. GST)',
+    primaryResultLabel: 'Total Leads',
+    primaryResultValue: '~150 Leads',
+    costPerResult: '₹15 Min – ₹53 Max CPL',
+    secondaryOutcomeLabel: 'Revenue Generated',
+    secondaryOutcomeValue: '₹6,00,000',
+    reachOrImpressions: '155,722 Reach • 404,584 Impr.',
+    highlights: [
+      'Real estate business based in Namakkal',
+      'Spent ₹12,000 (including GST) generating ~150 leads',
+      'Minimum CPL ₹15 & Maximum CPL ₹53',
+      'Generated ~₹6,00,000 in client revenue (50x return)'
+    ],
+    proofImageUrl: '/assets/campaigns/lead-real-estate-1.jpg',
+    featured: true,
+    orderIndex: 0
+  },
+  {
+    id: 'b1f3a410-1001-4a00-9000-000000000002',
+    adType: 'lead',
+    title: 'High-Ticket CPL Scale-Down',
+    businessType: 'Real Estate Business',
+    location: 'Namakkal',
+    adSpend: '20-Day Sprint',
+    primaryResultLabel: 'Quality Leads',
+    primaryResultValue: '300+ Leads',
+    costPerResult: '₹35–45 → < ₹10 CPL',
+    secondaryOutcomeLabel: 'Confirmed Bookings',
+    secondaryOutcomeValue: '4 × ₹40 Lakhs',
+    reachOrImpressions: '20 Days Execution • High Intent',
+    highlights: [
+      'Reduced CPL from ₹35–₹45 down to below ₹10 (₹10.21)',
+      'Generated 300+ quality leads within 20 days',
+      'Improved lead qualification resulting in higher conversions',
+      'Secured 4 bookings valued at ₹40 Lakhs each (₹1.6 Cr total)'
+    ],
+    proofImageUrl: '/assets/campaigns/lead-real-estate-2.jpg',
+    featured: true,
+    orderIndex: 1
+  },
+  {
+    id: 'b1f3a410-1001-4a00-9000-000000000003',
+    adType: 'lead',
+    title: 'Drone Licensing Acquisition',
+    businessType: 'Drone Licensing Service',
+    location: 'Namakkal',
+    adSpend: '₹63,000 (incl. GST)',
+    primaryResultLabel: 'Total Leads',
+    primaryResultValue: '~1,400 Leads',
+    costPerResult: '₹5 Min – ₹150 Max CPL',
+    secondaryOutcomeLabel: 'Revenue Generated',
+    secondaryOutcomeValue: '₹4,40,000',
+    reachOrImpressions: '1.44M Reach • 2.34M Impr.',
+    highlights: [
+      'Drone licensing service business based in Namakkal',
+      'Spent ₹63,000 (including GST) generating ~1,400 leads',
+      'Lowest CPL reached ₹5 (max ₹150 across test segments)',
+      'Generated approximately ₹4,40,000 in direct revenue'
+    ],
+    proofImageUrl: '/assets/campaigns/lead-drone-3.jpg',
+    featured: true,
+    orderIndex: 2
+  },
+  {
+    id: 'b1f3a410-1001-4a00-9000-000000000004',
+    adType: 'message',
+    title: 'Store Promo Messaging Funnel',
+    businessType: 'Retail & Engagement',
+    location: 'Namakkal',
+    adSpend: '₹6,976.55 Total',
+    primaryResultLabel: 'Conversations',
+    primaryResultValue: '343 Msgs',
+    costPerResult: '₹20.34 Avg / Msg',
+    secondaryOutcomeLabel: 'Top Reach Ad',
+    secondaryOutcomeValue: '49,575 Reach',
+    reachOrImpressions: 'Lowest ₹13.57 • High 147 Msgs',
+    highlights: [
+      'Message Ad 3: 72 conversations at lowest ₹13.57 per result',
+      'Store Promotion 2: highest volume 147 conversations @ ₹20.41',
+      'Store Promotion: highest reach 49,575 with 124 conversations',
+      'Overall: 343 conversations on ₹6,976.55 spend (₹20.34 avg)'
+    ],
+    proofImageUrl: '/assets/campaigns/message-store-4.jpg',
+    featured: true,
+    orderIndex: 3
+  },
+  {
+    id: 'b1f3a410-1001-4a00-9000-000000000005',
+    adType: 'call',
+    title: 'Weekend Buffet Call Rush',
+    businessType: 'The Zen Park Hospitality',
+    location: '2-Day Rapid Burst',
+    adSpend: '₹600',
+    primaryResultLabel: 'Calls Placed',
+    primaryResultValue: '21 Calls',
+    costPerResult: '₹28.57 / Call',
+    secondaryOutcomeLabel: 'Short-Period Reach',
+    secondaryOutcomeValue: '10,355 People',
+    reachOrImpressions: '12,863 Impressions in 2 Days',
+    highlights: [
+      'Generated 21 direct calls within just 2 days',
+      'Achieved cost per call of ₹28.57 on ₹600 ad spend',
+      'Reached 10,355 people with 12,863 impressions rapidly',
+      'Immediate buyer call velocity proving strong offer-market fit'
+    ],
+    proofImageUrl: '/assets/campaigns/call-zenpark-6.jpg',
+    featured: true,
+    orderIndex: 4
+  },
+  {
+    id: 'b1f3a410-1001-4a00-9000-000000000006',
+    adType: 'call',
+    title: 'Parotta, Biryani & Nov Offer Calls',
+    businessType: 'Siruvaani Dining',
+    location: 'Coimbatore & Region',
+    adSpend: '₹2,771.57 Combined',
+    primaryResultLabel: 'Total Calls Placed',
+    primaryResultValue: '98 Calls',
+    costPerResult: '₹12.43 Best / Call',
+    secondaryOutcomeLabel: 'Peak Offer Reach',
+    secondaryOutcomeValue: '65,688 Reach',
+    reachOrImpressions: 'Parotta: 37 • Biryani: 24 • Nov: 37',
+    highlights: [
+      'Parotta Leads: highest efficiency 37 calls @ ₹12.43/call',
+      'CBE Biryani campaign: 24 calls at ₹22.74 per call',
+      'November Offer campaign: highest reach 65,688 with 37 calls',
+      'Dual-win balancing lowest CPA (Parotta) & max reach (Nov Offer)'
+    ],
+    proofImageUrl: '/assets/campaigns/call-siruvaani-5.jpg',
+    featured: true,
+    orderIndex: 5
   }
 ];
 

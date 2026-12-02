@@ -6,6 +6,7 @@ import {
   Metric,
   Client,
   LiveClient,
+  AdCampaign,
   Project,
   WorkProcessStep,
   Experience,
@@ -22,6 +23,7 @@ import {
   initialMetrics,
   initialClients,
   initialLiveClients,
+  initialAdCampaigns,
   initialProjects,
   initialWorkProcess,
   initialExperiences,
@@ -56,6 +58,7 @@ export interface AppState {
   metrics: Metric[];
   clients: Client[];
   liveClients: LiveClient[];
+  adCampaigns: AdCampaign[];
   projects: Project[];
   workProcess: WorkProcessStep[];
   experiences: Experience[];
@@ -86,6 +89,7 @@ function getInitialState(): AppState {
         ...(parsed.settings || {}),
         showExperience: parsed.settings?.showExperience !== undefined ? parsed.settings.showExperience : true,
         showLiveClients: parsed.settings?.showLiveClients !== undefined ? parsed.settings.showLiveClients : true,
+        showAdCampaigns: parsed.settings?.showAdCampaigns !== undefined ? parsed.settings.showAdCampaigns : true,
         sectionContent: {
           ...initialSectionContent,
           ...(parsed.settings?.sectionContent || {})
@@ -98,6 +102,7 @@ function getInitialState(): AppState {
         metrics: Array.isArray(parsed.metrics) ? parsed.metrics : initialMetrics,
         clients: Array.isArray(parsed.clients) ? parsed.clients : initialClients,
         liveClients: Array.isArray(parsed.liveClients) ? parsed.liveClients : initialLiveClients,
+        adCampaigns: Array.isArray(parsed.adCampaigns) ? parsed.adCampaigns : initialAdCampaigns,
         projects: Array.isArray(parsed.projects) ? parsed.projects : initialProjects,
         workProcess: Array.isArray(parsed.workProcess) ? parsed.workProcess : initialWorkProcess,
         experiences: Array.isArray(parsed.experiences) ? parsed.experiences : initialExperiences,
@@ -115,6 +120,7 @@ function getInitialState(): AppState {
     metrics: initialMetrics,
     clients: initialClients,
     liveClients: initialLiveClients,
+    adCampaigns: initialAdCampaigns,
     projects: initialProjects,
     workProcess: initialWorkProcess,
     experiences: initialExperiences,
@@ -223,7 +229,7 @@ export function usePortfolioStore() {
       notify();
       syncSettingToSupabase();
     },
-    updateSectionVisibility: (vis: { showExperience?: boolean; showLiveClients?: boolean }) => {
+    updateSectionVisibility: (vis: { showExperience?: boolean; showLiveClients?: boolean; showAdCampaigns?: boolean }) => {
       currentState.settings = {
         ...currentState.settings,
         ...vis
@@ -300,6 +306,24 @@ export function usePortfolioStore() {
           await client.from('live_clients').delete().eq('id', id);
         } catch (e) {
           console.warn('Failed to delete live client from Supabase:', e);
+        }
+      }
+    },
+    updateAdCampaigns: (adCampaigns: AdCampaign[]) => {
+      currentState.adCampaigns = [...adCampaigns];
+      notify();
+      syncAdCampaignsToSupabase();
+    },
+    deleteAdCampaign: async (id: string) => {
+      currentState.adCampaigns = currentState.adCampaigns.filter((c) => c.id !== id);
+      notify();
+      syncAdCampaignsToSupabase();
+      const client = getSupabaseClient();
+      if (client && isValidUUID(id)) {
+        try {
+          await client.from('ad_campaigns').delete().eq('id', id);
+        } catch {
+          // Safely reconciled via fx_settings
         }
       }
     },
@@ -456,6 +480,7 @@ export function usePortfolioStore() {
           metrics: Array.isArray(parsed.metrics) ? parsed.metrics : currentState.metrics,
           clients: Array.isArray(parsed.clients) ? parsed.clients : currentState.clients,
           liveClients: Array.isArray(parsed.liveClients) ? parsed.liveClients : currentState.liveClients,
+          adCampaigns: Array.isArray(parsed.adCampaigns) ? parsed.adCampaigns : currentState.adCampaigns,
           projects: Array.isArray(parsed.projects) ? parsed.projects : currentState.projects,
           workProcess: Array.isArray(parsed.workProcess) ? parsed.workProcess : currentState.workProcess,
           experiences: Array.isArray(parsed.experiences) ? parsed.experiences : currentState.experiences,
@@ -477,6 +502,7 @@ export function usePortfolioStore() {
         metrics: initialMetrics,
         clients: initialClients,
         liveClients: initialLiveClients,
+        adCampaigns: initialAdCampaigns,
         projects: initialProjects,
         workProcess: initialWorkProcess,
         experiences: initialExperiences,
@@ -511,14 +537,20 @@ export async function fetchFromSupabase() {
         showLiveClients: settingsData.fx_settings?.showLiveClients !== undefined
           ? settingsData.fx_settings.showLiveClients
           : (currentState.settings.showLiveClients ?? true),
+        showAdCampaigns: settingsData.fx_settings?.showAdCampaigns !== undefined
+          ? settingsData.fx_settings.showAdCampaigns
+          : (currentState.settings.showAdCampaigns ?? true),
         sectionContent: {
           ...initialSectionContent,
           ...(settingsData.fx_settings?.sectionContent || {})
         }
       };
 
-      if (Array.isArray(settingsData.fx_settings?.liveClients) && settingsData.fx_settings.liveClients.length > 0) {
+      if (Array.isArray(settingsData.fx_settings?.liveClients)) {
         currentState.liveClients = settingsData.fx_settings.liveClients;
+      }
+      if (Array.isArray(settingsData.fx_settings?.adCampaigns)) {
+        currentState.adCampaigns = settingsData.fx_settings.adCampaigns;
       }
     }
 
@@ -567,6 +599,33 @@ export async function fetchFromSupabase() {
           impactMetric: lc.impact_metric,
           featured: lc.featured,
           orderIndex: lc.order_index
+        }));
+      }
+    } catch {
+      // Gracefully retained from fx_settings
+    }
+
+    // 4b. Ad Campaigns (table or fxSettings fallback)
+    try {
+      const { data: campaignsData, error: acErr } = await client.from('ad_campaigns').select('*').order('order_index');
+      if (!acErr && campaignsData && campaignsData.length > 0) {
+        currentState.adCampaigns = campaignsData.map((ac: any) => ({
+          id: ac.id,
+          adType: ac.ad_type,
+          title: ac.title,
+          businessType: ac.business_type,
+          location: ac.location,
+          adSpend: ac.ad_spend,
+          primaryResultLabel: ac.primary_result_label,
+          primaryResultValue: ac.primary_result_value,
+          costPerResult: ac.cost_per_result,
+          secondaryOutcomeLabel: ac.secondary_outcome_label,
+          secondaryOutcomeValue: ac.secondary_outcome_value,
+          reachOrImpressions: ac.reach_or_impressions,
+          highlights: ac.highlights || [],
+          proofImageUrl: ac.proof_image_url,
+          featured: ac.featured,
+          orderIndex: ac.order_index
         }));
       }
     } catch {
@@ -692,8 +751,10 @@ export async function syncSettingToSupabase() {
         ...currentState.settings.fxSettings,
         showExperience: currentState.settings.showExperience !== false,
         showLiveClients: currentState.settings.showLiveClients !== false,
+        showAdCampaigns: currentState.settings.showAdCampaigns !== false,
         sectionContent: currentState.settings.sectionContent || initialSectionContent,
-        liveClients: currentState.liveClients
+        liveClients: currentState.liveClients,
+        adCampaigns: currentState.adCampaigns
       },
       updated_at: new Date().toISOString()
     });
@@ -792,6 +853,50 @@ export async function syncLiveClientsToSupabase() {
     }
   } catch {
     // live_clients table might not exist in Supabase yet, safely stored in fx_settings
+  }
+}
+
+export async function syncAdCampaignsToSupabase() {
+  // Always persist adCampaigns securely to site_settings.fx_settings
+  await syncSettingToSupabase();
+
+  const client = getSupabaseClient();
+  if (!client) return;
+
+  try {
+    const activeIds = currentState.adCampaigns.map((c) => c.id).filter(isValidUUID);
+    const { data: existing } = await client.from('ad_campaigns').select('id');
+    if (existing && existing.length > 0) {
+      const orphaned = existing.map((r: any) => r.id).filter((id: string) => !activeIds.includes(id));
+      if (orphaned.length > 0) {
+        await client.from('ad_campaigns').delete().in('id', orphaned);
+      }
+    }
+
+    for (const c of currentState.adCampaigns) {
+      const rowId = isValidUUID(c.id) ? c.id : generateUUID();
+      c.id = rowId;
+      await client.from('ad_campaigns').upsert({
+        id: rowId,
+        ad_type: c.adType,
+        title: c.title,
+        business_type: c.businessType,
+        location: c.location,
+        ad_spend: c.adSpend,
+        primary_result_label: c.primaryResultLabel,
+        primary_result_value: c.primaryResultValue,
+        cost_per_result: c.costPerResult,
+        secondary_outcome_label: c.secondaryOutcomeLabel,
+        secondary_outcome_value: c.secondaryOutcomeValue,
+        reach_or_impressions: c.reachOrImpressions,
+        highlights: c.highlights,
+        proof_image_url: c.proofImageUrl,
+        featured: c.featured ?? true,
+        order_index: c.orderIndex
+      });
+    }
+  } catch {
+    // ad_campaigns table might not exist in Supabase yet, safely stored in fx_settings
   }
 }
 
@@ -997,6 +1102,7 @@ export async function uploadAllToSupabase(): Promise<{ success: boolean; message
     await syncProfileToSupabase();
     await syncClientsToSupabase();
     await syncLiveClientsToSupabase();
+    await syncAdCampaignsToSupabase();
     await syncProjectsToSupabase();
     await syncMetricsToSupabase();
     await syncWorkProcessToSupabase();
