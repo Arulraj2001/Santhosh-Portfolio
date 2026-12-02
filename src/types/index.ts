@@ -52,6 +52,18 @@ export interface SectionContent {
   contactLiveAdLabel?: string;
 }
 
+export type PortfolioSectionId =
+  | 'hero'
+  | 'live-clients'
+  | 'clients'
+  | 'ad-campaigns'
+  | 'projects'
+  | 'process'
+  | 'experience'
+  | 'skills'
+  | 'education'
+  | 'contact';
+
 export interface SiteSettings {
   id: string;
   activeTheme: ThemePreset;
@@ -61,6 +73,7 @@ export interface SiteSettings {
   showExperience?: boolean;
   showLiveClients?: boolean;
   showAdCampaigns?: boolean;
+  sectionOrder?: PortfolioSectionId[];
   sectionContent?: SectionContent;
 }
 

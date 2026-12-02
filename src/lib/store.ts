@@ -7,6 +7,7 @@ import {
   Client,
   LiveClient,
   AdCampaign,
+  PortfolioSectionId,
   Project,
   WorkProcessStep,
   Experience,
@@ -19,6 +20,7 @@ import {
 import {
   initialSiteSettings,
   initialSectionContent,
+  DEFAULT_SECTION_ORDER,
   initialProfile,
   initialMetrics,
   initialClients,
@@ -34,6 +36,15 @@ import {
 import { getSupabaseClient, isSupabaseConfigured } from './supabase';
 
 const STORAGE_KEY = 'santhosh_portfolio_cms_v2';
+
+export function normalizeSectionOrder(order?: unknown): PortfolioSectionId[] {
+  if (!Array.isArray(order)) return [...DEFAULT_SECTION_ORDER];
+  const valid = order.filter((id): id is PortfolioSectionId =>
+    typeof id === 'string' && DEFAULT_SECTION_ORDER.includes(id as PortfolioSectionId)
+  );
+  const missing = DEFAULT_SECTION_ORDER.filter((id) => !valid.includes(id));
+  return [...valid, ...missing];
+}
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -90,6 +101,7 @@ function getInitialState(): AppState {
         showExperience: parsed.settings?.showExperience !== undefined ? parsed.settings.showExperience : true,
         showLiveClients: parsed.settings?.showLiveClients !== undefined ? parsed.settings.showLiveClients : true,
         showAdCampaigns: parsed.settings?.showAdCampaigns !== undefined ? parsed.settings.showAdCampaigns : true,
+        sectionOrder: normalizeSectionOrder(parsed.settings?.sectionOrder),
         sectionContent: {
           ...initialSectionContent,
           ...(parsed.settings?.sectionContent || {})
@@ -233,6 +245,14 @@ export function usePortfolioStore() {
       currentState.settings = {
         ...currentState.settings,
         ...vis
+      };
+      notify();
+      syncSettingToSupabase();
+    },
+    updateSectionOrder: (sectionOrder: PortfolioSectionId[]) => {
+      currentState.settings = {
+        ...currentState.settings,
+        sectionOrder: normalizeSectionOrder(sectionOrder)
       };
       notify();
       syncSettingToSupabase();
@@ -540,6 +560,9 @@ export async function fetchFromSupabase() {
         showAdCampaigns: settingsData.fx_settings?.showAdCampaigns !== undefined
           ? settingsData.fx_settings.showAdCampaigns
           : (currentState.settings.showAdCampaigns ?? true),
+        sectionOrder: normalizeSectionOrder(
+          settingsData.fx_settings?.sectionOrder || currentState.settings.sectionOrder
+        ),
         sectionContent: {
           ...initialSectionContent,
           ...(settingsData.fx_settings?.sectionContent || {})
@@ -752,6 +775,7 @@ export async function syncSettingToSupabase() {
         showExperience: currentState.settings.showExperience !== false,
         showLiveClients: currentState.settings.showLiveClients !== false,
         showAdCampaigns: currentState.settings.showAdCampaigns !== false,
+        sectionOrder: normalizeSectionOrder(currentState.settings.sectionOrder),
         sectionContent: currentState.settings.sectionContent || initialSectionContent,
         liveClients: currentState.liveClients,
         adCampaigns: currentState.adCampaigns

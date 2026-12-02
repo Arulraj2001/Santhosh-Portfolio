@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Sliders, Sparkles, Menu, X, ArrowUpRight, ShieldCheck } from 'lucide-react';
-import { usePortfolioStore } from '../lib/store';
+import { usePortfolioStore, normalizeSectionOrder } from '../lib/store';
+import { PortfolioSectionId } from '../types';
 
 interface NavbarProps {
   onOpenAdmin: () => void;
@@ -22,16 +23,23 @@ export function Navbar({ onOpenAdmin }: NavbarProps) {
   const showExperience = state.settings.showExperience !== false;
   const showLiveClients = state.settings.showLiveClients !== false;
   const showAdCampaigns = state.settings.showAdCampaigns !== false;
-  const navLinks = [
-    { label: 'Overview', href: '#hero' },
-    ...(showLiveClients ? [{ label: 'Live Clients', href: '#live-clients' }] : []),
-    { label: 'Worked Clients', href: '#clients' },
-    ...(showAdCampaigns ? [{ label: 'Ad Results', href: '#ad-results' }] : []),
-    { label: 'Case Studies', href: '#projects' },
-    { label: 'Process', href: '#process' },
-    ...(showExperience ? [{ label: 'Experience', href: '#experience' }] : [{ label: 'Skills', href: '#experience' }]),
-    { label: 'Contact', href: '#contact' }
-  ];
+
+  const navLinkMap: Record<PortfolioSectionId, { label: string; href: string } | null> = {
+    hero: { label: 'Overview', href: '#hero' },
+    'live-clients': showLiveClients ? { label: 'Live Clients', href: '#live-clients' } : null,
+    clients: { label: 'Worked Clients', href: '#clients' },
+    'ad-campaigns': showAdCampaigns ? { label: 'Ad Results', href: '#ad-results' } : null,
+    projects: { label: 'Case Studies', href: '#projects' },
+    process: { label: 'Process', href: '#process' },
+    experience: showExperience ? { label: 'Experience', href: '#experience' } : null,
+    skills: { label: 'Skills', href: '#skills' },
+    education: null,
+    contact: { label: 'Contact', href: '#contact' }
+  };
+
+  const navLinks = normalizeSectionOrder(state.settings.sectionOrder)
+    .map((id) => navLinkMap[id])
+    .filter((item): item is { label: string; href: string } => item !== null);
 
   return (
     <header

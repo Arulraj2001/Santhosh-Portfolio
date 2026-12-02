@@ -28,11 +28,14 @@ import {
   Radio,
   Eye,
   EyeOff,
-  BarChart3
+  BarChart3,
+  ArrowUp,
+  ArrowDown,
+  ListOrdered
 } from 'lucide-react';
-import { usePortfolioStore, generateUUID, uploadAllToSupabase } from '../../lib/store';
-import { THEME_PRESETS } from '../../data/initialData';
-import { ThemePreset, Client, LiveClient, AdCampaign, AdCampaignType, Project, Skill, Experience, Education, WorkProcessStep, Metric } from '../../types';
+import { usePortfolioStore, generateUUID, uploadAllToSupabase, normalizeSectionOrder } from '../../lib/store';
+import { THEME_PRESETS, DEFAULT_SECTION_ORDER } from '../../data/initialData';
+import { ThemePreset, Client, LiveClient, AdCampaign, AdCampaignType, PortfolioSectionId, Project, Skill, Experience, Education, WorkProcessStep, Metric } from '../../types';
 import {
   isSupabaseConfigured,
   getSupabaseCredentials,
@@ -51,7 +54,7 @@ export function AdminDashboard({ isOpen, onClose }: AdminDashboardProps) {
   const primaryColor = state.settings.customColors.primary;
 
   const [activeTab, setActiveTab] = useState<
-    'theme' | 'profile' | 'copy' | 'clients' | 'live-clients' | 'ad-campaigns' | 'projects' | 'experience' | 'skills' | 'process' | 'inquiries' | 'supabase'
+    'theme' | 'layout' | 'profile' | 'copy' | 'clients' | 'live-clients' | 'ad-campaigns' | 'projects' | 'experience' | 'skills' | 'process' | 'inquiries' | 'supabase'
   >('theme');
 
   // Supabase state
@@ -490,6 +493,7 @@ export function AdminDashboard({ isOpen, onClose }: AdminDashboardProps) {
         <div className="flex overflow-x-auto border-b border-[#27272A] bg-[#0A0A0D] px-6 py-2 gap-2 text-xs font-mono scrollbar-none">
           {[
             { id: 'theme', label: 'Theme & Colors', icon: <Palette className="w-3.5 h-3.5" /> },
+            { id: 'layout', label: 'Section Order', icon: <ListOrdered className="w-3.5 h-3.5 text-amber-400" /> },
             { id: 'profile', label: 'Profile & Metrics', icon: <User className="w-3.5 h-3.5" /> },
             { id: 'copy', label: 'Headlines & Quotes', icon: <Sparkles className="w-3.5 h-3.5" /> },
             { id: 'clients', label: `Worked Clients (${state.clients.length})`, icon: <Building2 className="w-3.5 h-3.5" /> },
@@ -521,7 +525,148 @@ export function AdminDashboard({ isOpen, onClose }: AdminDashboardProps) {
 
         {/* Tab Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-8 bg-[#09090C]">
-          
+
+          {/* TAB 1.5: SECTION ORDER & VISIBILITY MANAGER */}
+          {activeTab === 'layout' && (() => {
+            const orderedIds = normalizeSectionOrder(state.settings.sectionOrder);
+            const SECTION_LABELS: Record<PortfolioSectionId, { name: string; desc: string; toggleKey?: 'showLiveClients' | 'showAdCampaigns' | 'showExperience' }> = {
+              hero: { name: 'Hero & Key Metrics', desc: 'Top intro banner, portrait & 4 KPI cards' },
+              'live-clients': { name: 'Currently Working With (Live Clients)', desc: 'Active client retainers & green live beacon', toggleKey: 'showLiveClients' },
+              clients: { name: 'Worked Clients Marquee', desc: 'Scrolling 22+ brand logos showcase' },
+              'ad-campaigns': { name: 'Verified Ad Campaigns Showcase', desc: 'Right-to-Left Orbital Lead/Message & Call-Sonar Ads', toggleKey: 'showAdCampaigns' },
+              projects: { name: 'Selected Case Studies', desc: 'Featured campaign cards & detail modals' },
+              process: { name: '5-Stage Work Process & Quote', desc: 'Execution steps & signature philosophy card' },
+              experience: { name: 'Professional Experience', desc: 'Career timeline & leadership roles', toggleKey: 'showExperience' },
+              skills: { name: 'Skills Matrix', desc: 'Technical tools, analytics & core strengths' },
+              education: { name: 'Education & Certifications', desc: 'Degrees and marketing certifications' },
+              contact: { name: 'Contact & Lead Capture', desc: 'Direct contact cards & project inquiry form' }
+            };
+
+            const moveItem = (fromIndex: number, toIndex: number) => {
+              if (toIndex < 0 || toIndex >= orderedIds.length || fromIndex === toIndex) return;
+              const next = [...orderedIds];
+              const [moved] = next.splice(fromIndex, 1);
+              next.splice(toIndex, 0, moved);
+              store.updateSectionOrder(next);
+            };
+
+            return (
+              <div className="max-w-4xl space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-mono uppercase tracking-widest border border-amber-500/30 bg-amber-500/10 text-amber-400 mb-2">
+                      <span>Zero-Code Page Builder</span>
+                    </div>
+                    <h3 className="font-display font-bold text-lg text-white">
+                      Arrange Public Portfolio Section Order
+                    </h3>
+                    <p className="text-xs text-[#A1A1AA]">
+                      Move any section up, down, or jump directly to any position (e.g., put Experience 2nd, Skills 3rd). Navbar links reorder automatically.
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() => store.updateSectionOrder(DEFAULT_SECTION_ORDER)}
+                    className="px-4 py-2 rounded-xl text-xs font-mono text-white border border-[#27272A] bg-[#18181F] hover:bg-[#27272A] flex items-center gap-2 self-start"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Reset Default Order</span>
+                  </button>
+                </div>
+
+                <div className="space-y-2.5">
+                  {orderedIds.map((id, idx) => {
+                    const info = SECTION_LABELS[id];
+                    const isVisible = info.toggleKey ? state.settings[info.toggleKey] !== false : true;
+
+                    return (
+                      <div
+                        key={id}
+                        className="p-4 rounded-2xl bg-[#121216] border border-[#27272A] hover:border-[#3F3F46] flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all"
+                      >
+                        <div className="flex items-center gap-4">
+                          <div
+                            className="w-9 h-9 rounded-xl flex items-center justify-center font-mono font-black text-xs text-white flex-shrink-0"
+                            style={{ backgroundColor: isVisible ? primaryColor : '#27272A' }}
+                          >
+                            #{idx + 1}
+                          </div>
+
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-display font-bold text-sm text-white">
+                                {info.name}
+                              </span>
+                              {!isVisible && (
+                                <span className="px-2 py-0.5 rounded-full text-[9px] font-mono uppercase bg-red-500/10 text-red-400 border border-red-500/20">
+                                  Hidden
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-[#9E9EA7] mt-0.5">{info.desc}</p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 self-end sm:self-center">
+                          {info.toggleKey && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                store.updateSectionVisibility({
+                                  [info.toggleKey!]: state.settings[info.toggleKey!] === false
+                                })
+                              }
+                              className={`px-3 py-1.5 rounded-lg text-[10px] font-mono font-bold uppercase border transition-colors ${
+                                isVisible
+                                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20'
+                                  : 'bg-[#18181F] text-[#9E9EA7] border-[#27272A] hover:text-white'
+                              }`}
+                              title="Toggle public visibility"
+                            >
+                              {isVisible ? 'Visible' : 'Hidden'}
+                            </button>
+                          )}
+
+                          <select
+                            value={idx}
+                            onChange={(e) => moveItem(idx, Number(e.target.value))}
+                            className="px-2.5 py-1.5 rounded-lg bg-[#18181F] border border-[#27272A] text-white text-xs font-mono"
+                            title="Jump to position"
+                          >
+                            {orderedIds.map((_, posIdx) => (
+                              <option key={posIdx} value={posIdx}>
+                                Pos #{posIdx + 1}
+                              </option>
+                            ))}
+                          </select>
+
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveItem(idx, idx - 1)}
+                            className="p-2 rounded-lg bg-[#18181F] border border-[#27272A] text-white hover:bg-[#27272A] disabled:opacity-30 disabled:cursor-not-allowed"
+                            title="Move Up"
+                          >
+                            <ArrowUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === orderedIds.length - 1}
+                            onClick={() => moveItem(idx, idx + 1)}
+                            className="p-2 rounded-lg bg-[#18181F] border border-[#27272A] text-white hover:bg-[#27272A] disabled:opacity-30 disabled:cursor-not-allowed"
+                            title="Move Down"
+                          >
+                            <ArrowDown className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
+
           {/* TAB 1: THEME & VISUAL CUSTOMIZER */}
           {activeTab === 'theme' && (
             <div className="max-w-4xl space-y-8">

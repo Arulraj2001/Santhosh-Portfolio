@@ -19,9 +19,7 @@ export function PasscodeModal({ isOpen, onClose, onSuccess }: PasscodeModalProps
 
   const handleVerify = (e: React.FormEvent) => {
     e.preventDefault();
-    // Accepted passcodes: '2101' (email), 'santhosh', 'admin', '1234'
-    const validCodes = ['2101', 'santhosh', 'admin', '1234'];
-    if (validCodes.includes(pin.trim().toLowerCase())) {
+    if (pin.trim() === '2101') {
       setError(false);
       setPin('');
       onSuccess();
@@ -51,7 +49,7 @@ export function PasscodeModal({ isOpen, onClose, onSuccess }: PasscodeModalProps
           Admin Studio Access
         </h3>
         <p className="text-xs text-[#A1A1AA] mt-1 mb-6">
-          Enter master PIN to customize colors, theme, projects, and 20 client logos.
+          Enter your administrator PIN to access the portfolio CMS studio.
         </p>
 
         <form onSubmit={handleVerify} className="space-y-4">
@@ -64,7 +62,7 @@ export function PasscodeModal({ isOpen, onClose, onSuccess }: PasscodeModalProps
                 setPin(e.target.value);
                 setError(false);
               }}
-              placeholder="Enter PIN (Default: 1234)"
+              placeholder="Enter Admin PIN"
               className="w-full px-4 py-3 rounded-xl bg-[#18181F] border border-[#27272A] text-white text-center tracking-widest text-lg focus:outline-none focus:border-white transition-colors"
             />
           </div>
@@ -72,7 +70,7 @@ export function PasscodeModal({ isOpen, onClose, onSuccess }: PasscodeModalProps
           {error && (
             <div className="flex items-center justify-center gap-1.5 text-xs text-red-400 font-mono">
               <AlertCircle className="w-3.5 h-3.5" />
-              <span>Incorrect PIN. Try: 1234 or santhosh</span>
+              <span>Incorrect PIN. Access denied.</span>
             </div>
           )}
 
@@ -84,10 +82,6 @@ export function PasscodeModal({ isOpen, onClose, onSuccess }: PasscodeModalProps
             <KeyRound className="w-4 h-4" />
             <span>Unlock Admin Studio</span>
           </button>
-
-          <p className="text-[11px] font-mono text-[#71717A]">
-            Quick tip: Default passcode is <strong className="text-white">1234</strong>
-          </p>
         </form>
       </div>
     </div>

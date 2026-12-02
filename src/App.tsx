@@ -6,13 +6,14 @@ import { ClientsMarquee } from './components/ClientsMarquee';
 import { AdCampaignShowcase } from './components/AdCampaignShowcase';
 import { CaseStudies } from './components/CaseStudies';
 import { WorkProcess } from './components/WorkProcess';
-import { SkillsExperience } from './components/SkillsExperience';
+import { ExperienceSection, SkillsSection, EducationSection } from './components/SkillsExperience';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { ThreeCanvas } from './components/ThreeCanvas';
 import { PasscodeModal } from './components/admin/PasscodeModal';
 import { AdminDashboard } from './components/admin/AdminDashboard';
-import { usePortfolioStore } from './lib/store';
+import { usePortfolioStore, normalizeSectionOrder } from './lib/store';
+import { PortfolioSectionId } from './types';
 
 export function App() {
   const { state } = usePortfolioStore();
@@ -72,16 +73,34 @@ export function App() {
       {/* Navigation */}
       <Navbar onOpenAdmin={handleOpenAdminTrigger} />
 
-      {/* Main Content Sections */}
+      {/* Main Content Sections (Dynamic Admin-Defined Order) */}
       <main className="relative z-10">
-        <Hero />
-        <LiveClientsSection />
-        <ClientsMarquee />
-        <AdCampaignShowcase />
-        <CaseStudies />
-        <WorkProcess />
-        <SkillsExperience />
-        <ContactSection />
+        {normalizeSectionOrder(state.settings.sectionOrder).map((sectionId: PortfolioSectionId) => {
+          switch (sectionId) {
+            case 'hero':
+              return <Hero key="hero" />;
+            case 'live-clients':
+              return <LiveClientsSection key="live-clients" />;
+            case 'clients':
+              return <ClientsMarquee key="clients" />;
+            case 'ad-campaigns':
+              return <AdCampaignShowcase key="ad-campaigns" />;
+            case 'projects':
+              return <CaseStudies key="projects" />;
+            case 'process':
+              return <WorkProcess key="process" />;
+            case 'experience':
+              return <ExperienceSection key="experience" />;
+            case 'skills':
+              return <SkillsSection key="skills" />;
+            case 'education':
+              return <EducationSection key="education" />;
+            case 'contact':
+              return <ContactSection key="contact" />;
+            default:
+              return null;
+          }
+        })}
       </main>
 
       {/* Footer */}

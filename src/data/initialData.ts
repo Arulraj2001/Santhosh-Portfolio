@@ -5,6 +5,7 @@ import {
   Client,
   LiveClient,
   AdCampaign,
+  PortfolioSectionId,
   Project,
   WorkProcessStep,
   Experience,
@@ -123,6 +124,19 @@ export const initialSectionContent = {
   contactLiveAdLabel: 'LIVE AD ENGINE // ROAS: 4.2x'
 };
 
+export const DEFAULT_SECTION_ORDER: PortfolioSectionId[] = [
+  'hero',
+  'live-clients',
+  'clients',
+  'ad-campaigns',
+  'projects',
+  'process',
+  'experience',
+  'skills',
+  'education',
+  'contact'
+];
+
 export const initialSiteSettings: SiteSettings = {
   id: 'current_settings',
   activeTheme: 'crimson-noir',
@@ -137,6 +151,7 @@ export const initialSiteSettings: SiteSettings = {
   showExperience: true,
   showLiveClients: true,
   showAdCampaigns: true,
+  sectionOrder: DEFAULT_SECTION_ORDER,
   sectionContent: initialSectionContent
 };
 
